@@ -1,0 +1,35 @@
+# default Transformer config (small model, fits a single GPU)
+# numbers loosely follow "Attention Is All You Need" but scaled down for Multi30k
+
+model:
+  d_model: 256
+  n_heads: 4
+  n_layers: 6
+  d_ff: 1024
+  dropout: 0.1
+  max_len: 256
+  share_embeddings: true
+
+data:
+  data_dir: data/multi30k
+  src_lang: de
+  tgt_lang: en
+  vocab_size: 8000
+  spm_model: artifacts/spm.model
+
+train:
+  batch_size: 64
+  epochs: 25
+  lr: 1.0
+  warmup: 4000
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  seed: 42
+  num_workers: 2
+  device: cuda
+  out_dir: artifacts
+  log_every: 50
+
+mlflow:
+  tracking_uri: file:./mlruns
+  experiment: transformer-multi30k
