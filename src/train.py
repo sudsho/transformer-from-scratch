@@ -27,8 +27,8 @@ from src.utils import count_params, ensure_dir, load_config, set_seed
 
 
 def step_batch(model: nn.Module, src: torch.Tensor, tgt: torch.Tensor, criterion, device):
-    src = src.to(device)
-    tgt = tgt.to(device)
+    src = src.to(device, non_blocking=True)
+    tgt = tgt.to(device, non_blocking=True)
     # teacher forcing: feed tgt[:, :-1], predict tgt[:, 1:]
     tgt_in = tgt[:, :-1]
     tgt_out = tgt[:, 1:]
@@ -36,6 +36,10 @@ def step_batch(model: nn.Module, src: torch.Tensor, tgt: torch.Tensor, criterion
     B, T, V = logits.shape
     loss = criterion(logits.reshape(B * T, V), tgt_out.reshape(B * T))
     return loss
+
+
+def num_tokens(tgt: torch.Tensor, pad_id: int = PAD_ID) -> int:
+    return int((tgt != pad_id).sum().item())
 
 
 def evaluate(model, loader, criterion, device) -> float:
