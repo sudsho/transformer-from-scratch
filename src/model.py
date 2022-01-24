@@ -89,12 +89,12 @@ class MultiHeadAttention(nn.Module):
     def _split(self, x: torch.Tensor) -> torch.Tensor:
         # (B, T, d_model) -> (B, h, T, d_k)
         B, T, _ = x.shape
-        return x.view(B, T, self.n_heads, self.d_k).transpose(1, 2)
+        return x.reshape(B, T, self.n_heads, self.d_k).transpose(1, 2)
 
     def _merge(self, x: torch.Tensor) -> torch.Tensor:
         # (B, h, T, d_k) -> (B, T, d_model)
         B, h, T, d_k = x.shape
-        return x.transpose(1, 2).contiguous().view(B, T, h * d_k)
+        return x.transpose(1, 2).contiguous().reshape(B, T, h * d_k)
 
     def forward(
         self,
