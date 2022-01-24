@@ -43,3 +43,20 @@ def test_attention_with_mask():
     mask = torch.tensor([[[[1, 1, 0]]]], dtype=torch.bool)
     _, attn = scaled_dot_product_attention(q, k, v, mask=mask)
     assert attn[..., -1].max().item() < 1e-6
+
+
+def test_attention_long_sequence():
+    # paranoia: don't blow up with longer sequences
+    mha = MultiHeadAttention(d_model=64, n_heads=8)
+    x = torch.randn(2, 128, 64)
+    out = mha(x, x, x)
+    assert out.shape == (2, 128, 64)
+
+
+def test_dropout_off_in_eval():
+    mha = MultiHeadAttention(d_model=16, n_heads=2, dropout=0.5)
+    mha.eval()
+    x = torch.randn(1, 4, 16)
+    a = mha(x, x, x)
+    b = mha(x, x, x)
+    assert torch.allclose(a, b)
