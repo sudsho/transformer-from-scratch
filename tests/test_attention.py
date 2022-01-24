@@ -1,7 +1,13 @@
 """Tests for MultiHeadAttention shapes + masking."""
+import pytest
 import torch
 
 from src.model import MultiHeadAttention, scaled_dot_product_attention
+
+
+@pytest.fixture(autouse=True)
+def _seed():
+    torch.manual_seed(0)
 
 
 def test_mha_shape():
