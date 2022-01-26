@@ -74,20 +74,23 @@ def beam_search(
 
     for t in range(max_len - 1):
         tgt_mask = make_tgt_mask(ys, PAD_ID)
-        out = model.decode(ys, memory_b[: ys.size(0)], tgt_mask, src_mask_b[: ys.size(0)])
+        cur_k = ys.size(0)
+        out = model.decode(ys, memory_b[:cur_k], tgt_mask, src_mask_b[:cur_k])
         logits = model.generator(out[:, -1])
         log_probs = torch.log_softmax(logits, dim=-1)  # (k, V)
+        V = log_probs.size(-1)
         if t == 0:
             # only one effective hypothesis at start
-            top_lp, top_id = log_probs[0].topk(beam_size)
+            top_lp, top_id = log_probs[0].topk(min(beam_size, V))
             scores = top_lp
-            ys = torch.cat([ys[:1].repeat(beam_size, 1), top_id.unsqueeze(1)], dim=1)
+            ys = torch.cat([ys[:1].repeat(top_id.size(0), 1), top_id.unsqueeze(1)], dim=1)
         else:
             cand = scores.unsqueeze(1) + log_probs   # (k, V)
-            flat = cand.view(-1)
-            top_lp, top_idx = flat.topk(beam_size)
-            beam_id = top_idx // log_probs.size(-1)
-            tok_id = top_idx % log_probs.size(-1)
+            flat = cand.reshape(-1)
+            top_k = min(beam_size, flat.size(0))
+            top_lp, top_idx = flat.topk(top_k)
+            beam_id = torch.div(top_idx, V, rounding_mode="floor")
+            tok_id = top_idx % V
             ys = torch.cat([ys[beam_id], tok_id.unsqueeze(1)], dim=1)
             scores = top_lp
 
