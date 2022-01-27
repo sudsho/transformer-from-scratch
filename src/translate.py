@@ -112,17 +112,24 @@ def beam_search(
 
 
 def detokenize(sp, ids: List[int]) -> str:
-    # strip specials
+    # strip specials before decoding
     out = [i for i in ids if i not in (BOS_ID, EOS_ID, PAD_ID)]
     return sp.decode(out)
 
 
-def translate(model, sp, text: str, beam: int = 1, device: str = "cpu") -> str:
+def translate(model, sp, text: str, beam: int = 1, device: str = "cpu",
+              max_len: int = 128) -> str:
+    """Top-level translation helper.
+
+    `beam <= 1` => greedy. otherwise beam search with the given size.
+    """
     src_ids = sp.encode(text, out_type=int)
+    if not src_ids:
+        return ""
     if beam <= 1:
-        ids = greedy_decode(model, src_ids, device=device)
+        ids = greedy_decode(model, src_ids, max_len=max_len, device=device)
     else:
-        ids = beam_search(model, src_ids, beam_size=beam, device=device)
+        ids = beam_search(model, src_ids, beam_size=beam, max_len=max_len, device=device)
     return detokenize(sp, ids)
 
 
