@@ -1,0 +1,16 @@
+version: "3.8"
+
+services:
+  api:
+    build: .
+    image: transformer-from-scratch:latest
+    container_name: transformer-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    environment:
+      - MODEL_PATH=/app/artifacts/best.pt
+      - SPM_PATH=/app/artifacts/spm.model
+      - DEVICE=cpu
+    restart: unless-stopped
