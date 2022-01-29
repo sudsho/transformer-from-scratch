@@ -1,0 +1,33 @@
+# Tiny config for sanity runs and quick iteration on a CPU box.
+model:
+  d_model: 128
+  n_heads: 4
+  n_layers: 3
+  d_ff: 512
+  dropout: 0.1
+  max_len: 128
+  share_embeddings: true
+
+data:
+  data_dir: data/multi30k
+  src_lang: de
+  tgt_lang: en
+  vocab_size: 4000
+  spm_model: artifacts/spm_small.model
+
+train:
+  batch_size: 32
+  epochs: 5
+  lr: 1.0
+  warmup: 1000
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  seed: 42
+  num_workers: 0
+  device: cpu
+  out_dir: artifacts/small
+  log_every: 25
+
+mlflow:
+  tracking_uri: file:./mlruns
+  experiment: transformer-small
