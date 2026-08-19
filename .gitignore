@@ -1,0 +1,18 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# local envs
+.venv/
+venv/
+.env
+
+# training / experiment artifacts
+artifacts/
+mlruns/
+data/
+*.pt
+*.model
+*.vocab

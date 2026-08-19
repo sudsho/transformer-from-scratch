@@ -1,9 +1,13 @@
 PY := python
 
-.PHONY: install fmt lint test train translate clean
+.PHONY: install fmt lint test smoke train translate clean
 
 install:
 	pip install -r requirements.txt
+
+# Offline tiny-CPU smoke: synthetic copy+offset task, no downloads/keys/GPU.
+smoke:
+	$(PY) scripts/smoke.py
 
 fmt:
 	black src tests

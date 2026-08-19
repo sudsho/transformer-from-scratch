@@ -33,8 +33,14 @@ def load_model(path: str, device: str = "cpu"):
     return model, cfg
 
 
+def _pe_capacity(model) -> int:
+    """Max sequence length the model's positional encoding supports."""
+    return int(model.pe.pe.size(1))
+
+
 @torch.no_grad()
 def greedy_decode(model, src_ids: List[int], max_len: int = 128, device: str = "cpu") -> List[int]:
+    max_len = min(max_len, _pe_capacity(model))
     src = torch.tensor([src_ids], dtype=torch.long, device=device)
     src_mask = make_pad_mask(src, PAD_ID)
     memory = model.encode(src, src_mask)
@@ -60,6 +66,7 @@ def beam_search(
     length_penalty: float = 0.6,
     device: str = "cpu",
 ) -> List[int]:
+    max_len = min(max_len, _pe_capacity(model))
     src = torch.tensor([src_ids], dtype=torch.long, device=device)
     src_mask = make_pad_mask(src, PAD_ID)
     memory = model.encode(src, src_mask)
